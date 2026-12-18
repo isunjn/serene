@@ -223,7 +223,10 @@ function enableReaction() {
         body: JSON.stringify({ slug, target, reacted: !reacted }),
       });
       if (resp.status === 200) {
-        error = false;
+        if (state.error) {
+          state.error = false;
+          render();
+        }
       } else {
         throw new Error();
       }
