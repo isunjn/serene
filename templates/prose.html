@@ -1,6 +1,6 @@
 {% extends "_base.html" %}
 
-{% block page %}prose-page{% endblock page %}
+{% block page %}{% if section.extra.toc and section.toc %}prose-page post{% else %}prose-page{% endif %}{% endblock page %}
 {% block lang -%}
 {%- if section.extra.lang %}{{section.extra.lang}}{% else %}{{section.lang}}{% endif -%}
 {%- endblock lang %}
@@ -50,7 +50,37 @@
 {% endblock head %}
 
 {% block content %}
+{% set show_toc = section.extra.toc if section.extra.toc is defined else false %}
 <div id="wrapper">
+  {% if show_toc and section.toc %}
+  <div id="blank"></div>
+  <aside>
+    <nav>
+      <ul>
+        {% for h2 in section.toc %}
+        <li>
+          <a class="h2" href="#{{ h2.id | safe }}">{{ h2.title }}</a>
+          {% if h2.children %}
+          <ul>
+            {% for h3 in h2.children %}
+            <li>
+              <a class="h3" href="#{{ h3.id | safe }}">{{ h3.title }}</a>
+            </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    {% if section.extra.back_to_top %}
+    <button id="back-to-top" aria-label="back to top">
+      {% set icon = load_data(path="icon/arrow-up.svg") %}
+      {{ icon | safe }}
+    </button>
+    {% endif %}
+  </aside>
+  {% endif %}
   <main>
     {{ <back_link path={get_url(path="/")} config /> }}
     {% include "_section_title.html" %}
