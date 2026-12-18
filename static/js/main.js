@@ -93,7 +93,10 @@ function enableOutdateAlert() {
   if (!alert) return;
   const publish = document.querySelector('#publish');
   const updated = document.querySelector('#updated');
-  const updateDate = new Date(updated ? updated.textContent : publish.textContent);
+  const dateEl = updated || publish;
+  if (!dateEl) return;
+  const updateDate = new Date(dateEl.getAttribute('datetime') || dateEl.textContent);
+  if (Number.isNaN(updateDate.getTime())) return;
   const intervalDays = Math.floor((Date.now() - updateDate.getTime()) / (24 * 60 * 60 * 1000));
   const alertDays = parseInt(alert.dataset.days);
   if (intervalDays >= alertDays) {

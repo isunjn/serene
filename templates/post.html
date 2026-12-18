@@ -108,9 +108,9 @@
         {% set date_format = section.extra.date_format if section.extra.date_format is defined else (config.extra.date_format if config.extra.date_format is defined else "%b %-d, %Y") %}
         <div id="post-info">
           <div id="date">
-            <span id="publish">{{ page.date | date(format=date_format) }}</span>
+            <time id="publish" datetime="{{ page.date }}">{{ page.date | date(format=date_format) }}</time>
             {% if page.updated and page.updated != page.date -%}
-            <span>Updated on <span id="updated">{{ page.updated | date(format=date_format) }}</span></span>
+            <span>Updated on <time id="updated" datetime="{{ page.updated }}">{{ page.updated | date(format=date_format) }}</time></span>
             {% endif -%}
           </div>
 
