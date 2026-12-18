@@ -33,7 +33,11 @@
 
 {% block head %}
 {% if config.markdown.highlighting.style == "class" %}
-<link id="hl" rel="stylesheet" type="text/css" href="/giallo-{% if color_scheme == "dark" %}dark{% else %}light{% endif %}.css" />
+  {% if color_scheme == "dark" %}
+    <link id="hl" rel="stylesheet" type="text/css" href="{{ get_url(path='giallo-dark.css') }}" data-light-href="{{ get_url(path='giallo-light.css') }}" data-dark-href="{{ get_url(path='giallo-dark.css') }}" />
+  {% else %}
+    <link id="hl" rel="stylesheet" type="text/css" href="{{ get_url(path='giallo-light.css') }}" data-light-href="{{ get_url(path='giallo-light.css') }}" data-dark-href="{{ get_url(path='giallo-dark.css') }}" />
+  {% endif %}
 {% endif %}
 {% set enable_math = page.extra.math if page.extra.math is defined else (section.extra.math if section.extra.math is defined else (config.extra.math if config.extra.math is defined else false)) %}
 {% if enable_math %}
@@ -104,9 +108,9 @@
         {% set date_format = section.extra.date_format if section.extra.date_format is defined else (config.extra.date_format if config.extra.date_format is defined else "%b %-d, %Y") %}
         <div id="post-info">
           <div id="date">
-            <span id="publish">{{ page.date | date(format=date_format) }}</span>
+            <time id="publish" datetime="{{ page.date }}">{{ page.date | date(format=date_format) }}</time>
             {% if page.updated and page.updated != page.date -%}
-            <span>Updated on <span id="updated">{{ page.updated | date(format=date_format) }}</span></span>
+            <span>Updated on <time id="updated" datetime="{{ page.updated }}">{{ page.updated | date(format=date_format) }}</time></span>
             {% endif -%}
           </div>
 
@@ -142,7 +146,7 @@
 
       {% set show_comment = page.extra.comment if page.extra.comment is defined else (section.extra.comment if section.extra.comment is defined else (config.extra.comment if config.extra.comment is defined else false)) %}
       {% if show_comment %}
-      <div class="giscus"></div>
+      <div class="giscus" data-light-theme="{{ get_url(path='giscus_light.css') }}" data-dark-theme="{{ get_url(path='giscus_dark.css') }}"></div>
       {% include "_giscus_script.html" %}
       {% endif %}
     </div>
@@ -153,7 +157,7 @@
 {% endblock content %}
 
 {% block script %}
-<script src="/js/lightense.min.js"></script>
+<script src="{{ get_url(path='js/lightense.min.js') }}"></script>
 {% set enable_mermaid = page.extra.mermaid if page.extra.mermaid is defined else (section.extra.mermaid if section.extra.mermaid is defined else (config.extra.mermaid if config.extra.mermaid is defined else false)) %}
 {% if enable_mermaid %}
 <script type="module">

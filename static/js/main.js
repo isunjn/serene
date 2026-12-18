@@ -5,13 +5,16 @@ function enableThemeToggle() {
   const preferDark = window.matchMedia("(prefers-color-scheme: dark)");
   function toggleTheme(theme) {
     if (theme == "dark") document.body.classList.add('dark'); else document.body.classList.remove('dark');
-    if (hlLink) hlLink.href = `/giallo-${theme}.css`;
+    if (hlLink) hlLink.href = (theme == "dark" ? hlLink.dataset.darkHref : hlLink.dataset.lightHref) || `/giallo-${theme}.css`;
     sessionStorage.setItem("theme", theme);
     toggleGiscusTheme(theme);
   }
   function toggleGiscusTheme(theme) {
     const iframe = document.querySelector('iframe.giscus-frame');
-    if (iframe) iframe.contentWindow.postMessage({ giscus: { setConfig: { theme: `${location.origin}/giscus_${theme}.css` } } }, 'https://giscus.app');
+    if (!iframe) return;
+    const giscus = document.querySelector('.giscus');
+    const themeUrl = (theme == "dark" ? giscus?.dataset.darkTheme : giscus?.dataset.lightTheme) || `${location.origin}/giscus_${theme}.css`;
+    iframe.contentWindow.postMessage({ giscus: { setConfig: { theme: themeUrl } } }, 'https://giscus.app');
   }
   function initGiscusTheme(evt) {
     if (evt.origin !== 'https://giscus.app') return;
@@ -90,7 +93,10 @@ function enableOutdateAlert() {
   if (!alert) return;
   const publish = document.querySelector('#publish');
   const updated = document.querySelector('#updated');
-  const updateDate = new Date(updated ? updated.textContent : publish.textContent);
+  const dateEl = updated || publish;
+  if (!dateEl) return;
+  const updateDate = new Date(dateEl.getAttribute('datetime') || dateEl.textContent);
+  if (Number.isNaN(updateDate.getTime())) return;
   const intervalDays = Math.floor((Date.now() - updateDate.getTime()) / (24 * 60 * 60 * 1000));
   const alertDays = parseInt(alert.dataset.days);
   if (intervalDays >= alertDays) {
@@ -223,7 +229,10 @@ function enableReaction() {
         body: JSON.stringify({ slug, target, reacted: !reacted }),
       });
       if (resp.status === 200) {
-        error = false;
+        if (state.error) {
+          state.error = false;
+          render();
+        }
       } else {
         throw new Error();
       }

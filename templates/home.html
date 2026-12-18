@@ -15,9 +15,9 @@
 {% block head %}
 {% if config.markdown.highlighting.style == "class" %}
   {% if color_scheme == "dark" %}
-    <link id="hl" rel="stylesheet" type="text/css" href="{{ get_url(path='giallo-dark.css') }}" />
+    <link id="hl" rel="stylesheet" type="text/css" href="{{ get_url(path='giallo-dark.css') }}" data-light-href="{{ get_url(path='giallo-light.css') }}" data-dark-href="{{ get_url(path='giallo-dark.css') }}" />
   {% else %}
-    <link id="hl" rel="stylesheet" type="text/css" href="{{ get_url(path='giallo-light.css') }}" />
+    <link id="hl" rel="stylesheet" type="text/css" href="{{ get_url(path='giallo-light.css') }}" data-light-href="{{ get_url(path='giallo-light.css') }}" data-dark-href="{{ get_url(path='giallo-dark.css') }}" />
   {% endif %}
 {% endif %}
 {% set enable_math = section.extra.math if section.extra.math is defined else (config.extra.math if config.extra.math is defined else false) %}
@@ -107,7 +107,7 @@
         {% endfor %}
       </div>
       <div class="read-more">
-        <a class="instant" href="{{ config.extra.blog_section_path }}">{{ section.extra.recent_more_text }}</a>
+        <a class="instant" href="{{ get_url(path=config.extra.blog_section_path) }}">{{ section.extra.recent_more_text }}</a>
       </div>
     </section>
   {% endif %}

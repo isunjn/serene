@@ -1,6 +1,6 @@
 {% extends "_base.html" %}
 
-{% block page %}prose-page{% endblock page %}
+{% block page %}{% if section.extra.toc and section.toc %}prose-page post{% else %}prose-page{% endif %}{% endblock page %}
 {% block lang -%}
 {%- if section.extra.lang %}{{section.extra.lang}}{% else %}{{section.lang}}{% endif -%}
 {%- endblock lang %}
@@ -21,7 +21,11 @@
 
 {% block head %}
 {% if config.markdown.highlighting.style == "class" %}
-<link id="hl" rel="stylesheet" type="text/css" href="/giallo-{% if color_scheme == "dark" %}dark{% else %}light{% endif %}.css" />
+  {% if color_scheme == "dark" %}
+    <link id="hl" rel="stylesheet" type="text/css" href="{{ get_url(path='giallo-dark.css') }}" data-light-href="{{ get_url(path='giallo-light.css') }}" data-dark-href="{{ get_url(path='giallo-dark.css') }}" />
+  {% else %}
+    <link id="hl" rel="stylesheet" type="text/css" href="{{ get_url(path='giallo-light.css') }}" data-light-href="{{ get_url(path='giallo-light.css') }}" data-dark-href="{{ get_url(path='giallo-dark.css') }}" />
+  {% endif %}
 {% endif %}
 {% set enable_math = section.extra.math if section.extra.math is defined else (config.extra.math if config.extra.math is defined else false) %}
 {% if enable_math %}
@@ -46,7 +50,37 @@
 {% endblock head %}
 
 {% block content %}
+{% set show_toc = section.extra.toc if section.extra.toc is defined else false %}
 <div id="wrapper">
+  {% if show_toc and section.toc %}
+  <div id="blank"></div>
+  <aside>
+    <nav>
+      <ul>
+        {% for h2 in section.toc %}
+        <li>
+          <a class="h2" href="#{{ h2.id | safe }}">{{ h2.title }}</a>
+          {% if h2.children %}
+          <ul>
+            {% for h3 in h2.children %}
+            <li>
+              <a class="h3" href="#{{ h3.id | safe }}">{{ h3.title }}</a>
+            </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    {% if section.extra.back_to_top %}
+    <button id="back-to-top" aria-label="back to top">
+      {% set icon = load_data(path="icon/arrow-up.svg") %}
+      {{ icon | safe }}
+    </button>
+    {% endif %}
+  </aside>
+  {% endif %}
   <main>
     {{ <back_link path={get_url(path="/")} config /> }}
     {% include "_section_title.html" %}
@@ -68,7 +102,7 @@
 
       {% set show_comment = section.extra.comment if section.extra.comment is defined else (config.extra.comment if config.extra.comment is defined else false) %}
       {% if show_comment %}
-      <div class="giscus"></div>
+      <div class="giscus" data-light-theme="{{ get_url(path='giscus_light.css') }}" data-dark-theme="{{ get_url(path='giscus_dark.css') }}"></div>
       {% include "_giscus_script.html" %}
       {% endif %}
     </div>
@@ -79,7 +113,7 @@
 {% endblock content %}
 
 {% block script %}
-<script src="/js/lightense.min.js"></script>
+<script src="{{ get_url(path='js/lightense.min.js') }}"></script>
 {% set enable_mermaid = section.extra.mermaid if section.extra.mermaid is defined else (config.extra.mermaid if config.extra.mermaid is defined else false) %}
 {% if enable_mermaid %}
 <script type="module">
