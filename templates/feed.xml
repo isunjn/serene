@@ -6,6 +6,12 @@
     {%- elif config.description %}
 	<subtitle>{{ config.description }}</subtitle>
 	{%- endif %}
+	{%- set author_name = config.extra?.name or config.author or config.title -%}
+	{%- if author_name %}
+	<author>
+		<name>{{ author_name }}</name>
+	</author>
+	{%- endif %}
 	<link rel="self" type="application/atom+xml" href="{{ feed_url | safe }}"/>
   <link rel="alternate" type="text/html" href="
     {%- if section is defined -%}
