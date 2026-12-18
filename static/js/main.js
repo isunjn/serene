@@ -5,13 +5,16 @@ function enableThemeToggle() {
   const preferDark = window.matchMedia("(prefers-color-scheme: dark)");
   function toggleTheme(theme) {
     if (theme == "dark") document.body.classList.add('dark'); else document.body.classList.remove('dark');
-    if (hlLink) hlLink.href = `/giallo-${theme}.css`;
+    if (hlLink) hlLink.href = (theme == "dark" ? hlLink.dataset.darkHref : hlLink.dataset.lightHref) || `/giallo-${theme}.css`;
     sessionStorage.setItem("theme", theme);
     toggleGiscusTheme(theme);
   }
   function toggleGiscusTheme(theme) {
     const iframe = document.querySelector('iframe.giscus-frame');
-    if (iframe) iframe.contentWindow.postMessage({ giscus: { setConfig: { theme: `${location.origin}/giscus_${theme}.css` } } }, 'https://giscus.app');
+    if (!iframe) return;
+    const giscus = document.querySelector('.giscus');
+    const themeUrl = (theme == "dark" ? giscus?.dataset.darkTheme : giscus?.dataset.lightTheme) || `${location.origin}/giscus_${theme}.css`;
+    iframe.contentWindow.postMessage({ giscus: { setConfig: { theme: themeUrl } } }, 'https://giscus.app');
   }
   function initGiscusTheme(evt) {
     if (evt.origin !== 'https://giscus.app') return;
